@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Expression Notation Converter</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&display=swap');
+
+        body {
+            font-family: 'Orbitron', monospace;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 50%, #16213e 100%);
+            color: #00ffcc;
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: auto; /* Changed from hidden to auto to enable scrollbar when content overflows */
+        }
+
+        .container {
+            background: rgba(0, 0, 0, 0.8);
+            border: 2px solid #00ffcc;
+            border-radius: 20px;
+            box-shadow: 0 0 20px rgba(0, 255, 204, 0.5), inset 0 0 20px rgba(0, 255, 204, 0.1);
+            padding: 40px;
+            max-width: 600px;
+            width: 100%;
+            margin: 20px;
+            position: relative;
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes glow {
+            from { box-shadow: 0 0 20px rgba(0, 255, 204, 0.5), inset 0 0 20px rgba(0, 255, 204, 0.1); }
+            to { box-shadow: 0 0 30px rgba(0, 255, 204, 0.8), inset 0 0 30px rgba(0, 255, 204, 0.2); }
+        }
+
+        h1 {
+            text-align: center;
+            color: #00ffcc;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+            text-shadow: 0 0 10px #00ffcc;
+            animation: flicker 1.5s infinite alternate;
+        }
+
+        @keyframes flicker {
+            0% { opacity: 1; }
+            50% { opacity: 0.8; }
+            100% { opacity: 1; }
+        }
+
+        p {
+            text-align: center;
+            color: #b0b0b0;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #00ffcc;
+            text-shadow: 0 0 5px #00ffcc;
+        }
+
+        select, input {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 20px;
+            border: 2px solid #00ffcc;
+            border-radius: 8px;
+            background: rgba(0, 0, 0, 0.5);
+            color: #00ffcc;
+            box-sizing: border-box;
+            font-size: 16px;
+            font-family: 'Orbitron', monospace;
+            transition: all 0.3s;
+        }
+
+        select:focus, input:focus {
+            border-color: #ff0080;
+            box-shadow: 0 0 10px rgba(255, 0, 128, 0.5);
+            outline: none;
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(45deg, #00ffcc, #ff0080);
+            color: #000;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 18px;
+            font-weight: bold;
+            font-family: 'Orbitron', monospace;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        button:hover::before {
+            left: 100%;
+        }
+
+        button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 20px rgba(0, 255, 204, 0.8);
+        }
+
+        #results {
+            margin-top: 30px;
+        }
+
+        .result {
+            background: rgba(0, 0, 0, 0.7);
+            padding: 15px;
+            margin-bottom: 15px;
+            border-left: 5px solid #00ffcc;
+            border-radius: 5px;
+            font-family: 'Courier New', monospace;
+            font-size: 16px;
+            color: #00ffcc;
+            text-shadow: 0 0 5px #00ffcc;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .result strong {
+            color: #ff0080;
+            text-shadow: 0 0 5px #ff0080;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 30px;
+            color: #666;
+            font-size: 14px;
+        }
+
+        /* Particle background effect */
+        .particles {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .particle {
+            position: absolute;
+            background: #00ffcc;
+            border-radius: 50%;
+            opacity: 0.7;
+            animation: float 6s infinite linear;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(100vh) rotate(0deg); }
+            100% { transform: translateY(-100px) rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="particles" id="particles"></div>
+    <div class="container">
+        <h1>Expression Notation Converter</h1>
+        <p>Enter an expression with letters (variables) and operators. Select the input notation type, then convert to Infix and Prefix.</p>
+        
+        <label for="inputType">Input Notation:</label>
+        <select id="inputType">
+            <option value="infix">Infix (e.g., a + b * c)</option>
+            <option value="postfix">Postfix (e.g., a b c * +)</option>
+        </select>
+        
+        <label for="expression">Expression:</label>
+        <input type="text" id="expression" placeholder="Enter expression, e.g., a + b * c or a b c * +">
+        
+        <button onclick="convert()">Convert to Infix and Prefix</button>
+        
+        <div id="results"></div>
+        
+        <footer>
+            Built with futuristic vibes. © 2026
+        </footer>
+        <footer>
+            Made by Brian
+        </footer>
+    </div>
+
+    <script>
+        // Particle effect
+        function createParticles() {
+            const particlesContainer = document.getElementById('particles');
+            for (let i = 0; i < 50; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.width = Math.random() * 5 + 2 + 'px';
+                particle.style.height = particle.style.width;
+                particle.style.animationDelay = Math.random() * 6 + 's';
+                particlesContainer.appendChild(particle);
+            }
+        }
+
+        createParticles();
+
+        // Typing effect for results
+        function typeText(element, text, speed = 50) {
+            let i = 0;
+            element.innerHTML = '';
+            function type() {
+                if (i < text.length) {
+                    element.innerHTML += text.charAt(i);
+                    i++;
+                    setTimeout(type, speed);
+                }
+            }
+            type();
+        }
+
+        function convert() {
+            const inputType = document.getElementById('inputType').value;
+            const expr = document.getElementById('expression').value.trim();
+            if (!expr) {
+                alert('Please enter an expression.');
+                return;
+            }
+            
+            let infix, prefix;
+            
+            if (inputType === 'infix') {
+                infix = expr;
+                prefix = infixToPrefix(expr);
+            } else if (inputType === 'postfix') {
+                infix = postfixToInfix(expr);
+                prefix = postfixToPrefix(expr);
+            }
+            
+            const resultsDiv = document.getElementById('results');
+            resultsDiv.innerHTML = `
+                <div class="result"><strong>Infix:</strong> <span id="infixText"></span></div>
+                <div class="result"><strong>Prefix:</strong> <span id="prefixText"></span></div>
+            `;
+            
+            typeText(document.getElementById('infixText'), infix);
+            setTimeout(() => typeText(document.getElementById('prefixText'), prefix), 500);
+        }
+        
+        function infixToPrefix(expr) {
+            // Simple implementation for basic expressions (no parentheses handling for simplicity)
+            // This is a basic converter; for complex expressions, a full parser is needed.
+            const tokens = expr.split(/\s+/);
+            let stack = [];
+            let output = [];
+            
+            for (let token of tokens.reverse()) {
+                if (/[a-zA-Z]/.test(token)) {
+                    output.push(token);
+                } else if (['+', '-', '*', '/'].includes(token)) {
+                    while (stack.length && precedence(stack[stack.length - 1]) > precedence(token)) {
+                        output.push(stack.pop());
+                    }
+                    stack.push(token);
+                }
+            }
+            while (stack.length) {
+                output.push(stack.pop());
+            }
+            return output.reverse().join(' ');
+        }
+        
+        function postfixToInfix(expr) {
+            const tokens = expr.split(/\s+/);
+            let stack = [];
+            
+            for (let token of tokens) {
+                if (/[a-zA-Z]/.test(token)) {
+                    stack.push(token);
+                } else if (['+', '-', '*', '/'].includes(token)) {
+                    let b = stack.pop();
+                    let a = stack.pop();
+                    stack.push(`(${a} ${token} ${b})`);
+                }
+            }
+            return stack[0];
+        }
+        
+        function postfixToPrefix(expr) {
+            const tokens = expr.split(/\s+/);
+            let stack = [];
+            
+            for (let token of tokens) {
+                if (/[a-zA-Z]/.test(token)) {
+                    stack.push(token);
+                } else if (['+', '-', '*', '/'].includes(token)) {
+                    let b = stack.pop();
+                    let a = stack.pop();
+                    stack.push(`${token} ${a} ${b}`);
+                }
+            }
+            return stack[0];
+        }
+        
+        function precedence(op) {
+            if (op === '+' || op === '-') return 1;
+            if (op === '*' || op === '/') return 2;
+            return 0;
+        }
+    </script>
+</body>
+</html>
